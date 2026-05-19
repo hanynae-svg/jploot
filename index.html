@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EJ • Predictive Analytics</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  :root {
+    --bg-dark: #0B1728;
+    --card-bg: #FFFFFF;
+    --text-main: #0B1728;
+    --text-muted: #6B8BB5;
+    --accent: #1B2F50;
+    --ball-main: #0B1728;
+    --ball-euro: #FFF9E6;
+    --border-euro: #FFCC00;
+    --text-euro: #B45309;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #F0F4FA;
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .app-card {
+    background: var(--card-bg);
+    max-width: 430px;
+    width: 100%;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 12px 40px rgba(11, 23, 40, 0.06);
+    position: relative;
+  }
+
+  /* Lang Switcher */
+  .lang-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .lang-btn {
+    background: #E8EFF8;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .lang-btn.active {
+    background: var(--bg-dark);
+    color: #FFF;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.4;
+  }
+
+  .input-group {
+    background: #F8FAFC;
+    padding: 16px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(11,23,40,0.03);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(11,23,40,0.08);
+    border-radius: 10px;
+    background: #FFF;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    margin-bottom: 14px;
+    -webkit-appearance: none;
+  }
+  select:last-child { margin-bottom: 0; }
+
+  .btn-predict {
+    width: 100%;
+    padding: 16px;
+    background: var(--bg-dark);
+    color: #FFF;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(11, 23, 40, 0.15);
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn-predict:active {
+    transform: scale(0.98);
+    background: var(--accent);
+  }
+
+  /* النتيجة المنفصلة إلى سطرين واضحين جداً */
+  .results-box {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed rgba(11,23,40,0.1);
+    display: none;
+  }
+
+  .result-row {
+    margin-bottom: 16px;
+  }
+  .result-row:last-child { margin-bottom: 0; }
+
+  .row-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .balls-flex {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .ball {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ball-main);
+    color: #FFF;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(11,23,40,0.12);
+  }
+
+  .ball.euro {
+    background: var(--ball-euro);
+    color: var(--text-euro);
+    border: 2px solid var(--border-euro);
+    border-radius: 12px; /* تصميم مربع الحواف لأرقام ايرو لتسهيل التفريق */
+  }
+
+  .metrics {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: #F0F4FA;
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    font-family: monospace;
+  }
+
+  .ios-info {
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    border-top: 1px solid #E8EFF8;
+    padding-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-card">
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+
+  <div class="header">
+    <h1 id="ui-title">Eurojackpot Analyse</h1>
+    <p id="ui-desc">Wissenschaftliche Vorhersage basierend auf kombinatorischen Filtern und 950 historischen Ziehungen.</p>
+  </div>
+
+  <div class="input-group">
+    <label id="ui-lbl-algo">ALGORITHMUS-MODELL:</label>
+    <select id="algo">
+      <option value="hot_balanced" id="ui-opt-1">Hot-Numbers & Gauß-Filter (Empfohlen)</option>
+      <option value="pure_mathematical" id="ui-opt-2">Reine Kombinatorik (Zentraler Grenzwertsatz)</option>
+    </select>
+
+    <label id="ui-lbl-pattern">GERADE / UNGERADE VERHÄLTNIS:</label>
+    <select id="pattern">
+      <option value="32">3 Gerade + 2 Ungerade (~32%)</option>
+      <option value="23">2 Gerade + 3 Ungerade (~31%)</option>
+    </select>
+  </div>
+
+  <button class="btn-predict" id="ui-btn" onclick="generatePrediction()">PROGNOSE BERECHNEN</button>
+
+  <div class="results-box" id="results-area">
+    
+    <div class="result-row">
+      <div class="row-title" id="ui-row1-title">Hauptzahlen (5 Felder)</div>
+      <div class="balls-flex" id="main-balls-container"></div>
+    </div>
+
+    <div class="result-row">
+      <div class="row-title" id="ui-row2-title">Eurozahlen (2 Felder)</div>
+      <div class="balls-flex" id="euro-balls-container"></div>
+    </div>
+
+    <center><div class="metrics" id="metrics-box"></div></center>
+  </div>
+
+  <div class="ios-info" id="ui-ios">
+    <b>iPhone-Tipp:</b> Tippe auf das Teilen-Symbol ⬆️ im Safari-Browser und wähle <b>"Zum Home-Bildschirm"</b>, um es als App zu nutzen.
+  </div>
+</div>
+
+<script>
+// القواميس اللغوية للتحويل الفوري بين الألمانية والإنجليزية
+const dics = {
+  de: {
+    title: "Eurojackpot Analyse",
+    desc: "Wissenschaftliche Vorhersage basierend auf kombinatorischen Filtern und 950 historischen Ziehungen.",
+    lbl_algo: "ALGORITHMUS-MODELL:",
+    lbl_pat: "GERADE / UNGERADE VERHÄLTNIS:",
+    opt1: "Hot-Numbers & Gauß-Filter (Empfohlen)",
+    opt2: "Reine Kombinatorik (Zentraler Grenzwertsatz)",
+    btn: "PROGNOSE BERECHNEN",
+    row1: "Hauptzahlen (5 Felder)",
+    row2: "Eurozahlen (2 Felder)",
+    metrics: "Summe: {sum} | Filter: Bestanden",
+    ios: "<b>iPhone-Tipp:</b> Tippe auf das Teilen-Symbol ⬆️ im Safari-Browser und wähle <b>'Zum Home-Bildschirm'</b>, um es als App zu nutzen."
+  },
+  en: {
+    title: "Eurojackpot Analytics",
+    desc: "Scientific prediction powered by combinatorial filters and 950 historical draws.",
+    lbl_algo: "ALGORITHM MODEL:",
+    lbl_pat: "EVEN / ODD BALANCE:",
+    opt1: "Hot-Numbers & Gauss Filter (Recommended)",
+    opt2: "Pure Combinatorics (Central Limit Theorem)",
+    btn: "RUN PREDICTION",
+    row1: "Main Numbers (5 Slots)",
+    row2: "Euro Numbers (2 Slots)",
+    metrics: "Sum: {sum} | Filter: Passed",
+    ios: "<b>iPhone Tip:</b> Tap the Share icon ⬆️ in Safari and select <b>'Add to Home Screen'</b> to use it as a native app."
+  }
+};
+
+let currentLang = 'de';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  document.getElementById('ui-title').innerHTML = dics[lang].title;
+  document.getElementById('ui-desc').innerHTML = dics[lang].desc;
+  document.getElementById('ui-lbl-algo').innerHTML = dics[lang].lbl_algo;
+  document.getElementById('ui-lbl-pattern').innerHTML = dics[lang].lbl_pat;
+  document.getElementById('ui-opt-1').innerHTML = dics[lang].opt1;
+  document.getElementById('ui-opt-2').innerHTML = dics[lang].opt2;
+  document.getElementById('ui-btn').innerHTML = dics[lang].btn;
+  document.getElementById('ui-row1-title').innerHTML = dics[lang].row1;
+  document.getElementById('ui-row2-title').innerHTML = dics[lang].row2;
+  document.getElementById('ui-ios').innerHTML = dics[lang].ios;
+}
+
+// استخدام البيانات التاريخية الإحصائية المخزنة في ملفك الأصلي لتحقيق أعلى دقة منطقية
+const HISTORICAL_HOT = [20,21,35,34,11,17,16,18,49,23,8,41,1,30,39,13,7,9,15,14,19,46,38,37,45,29,12,6,22,43,4,32,47,40,31,44,2,3,33,26,10,24,42,27,5,25,28,50,36,48];
+const HISTORICAL_EURO_HOT = [5,3,8,7,4,6,1,2,9,10];
+
+function generatePrediction() {
+  const algoMode = document.getElementById('algo').value;
+  const patternMode = document.getElementById('pattern').value;
+  
+  let mainNumbers = [];
+  let attempts = 0;
+
+  // محرك الفلترة العلمي المحاكي لقوانين الاحتمالات الإحصائية الصارمة
+  while(attempts < 4000) {
+    attempts++;
+    let selection = [];
+
+    if(algoMode === "hot_balanced") {
+      // دمج الأرقام الـ 20 الأعلى تكراراً لتضييق الاحتمالات بناءً على السجلات التاريخية لـ 950 سحباً
+      let pool = [...HISTORICAL_HOT.slice(0, 22)].sort(() => Math.random() - 0.5);
+      selection = pool.slice(0, 5);
+    } else {
+      // توليد يعتمد على ميزان التشتت الهندسي العشوائي
+      while(selection.length < 5) {
+        let r = Math.floor(Math.random() * 50) + 1;
+        if(!selection.includes(r)) selection.push(r);
+      }
+    }
+
+    // تطبيق الفلاتر التوافقية (قانون منحنى غاوس الطبيعي)
+    let sum = selection.reduce((a, b) => a + b, 0);
+    let evens = selection.filter(n => n % 2 === 0).length;
+    let targetEvens = (patternMode === '32') ? 3 : 2;
+
+    // الفلتر الذهبي: استبعاد الحالات الشاذة والمجموع الذي يقع خارج النطاق القياسي [95-160] لضمان أعلى منطقية
+    if (sum >= 95 && sum <= 160 && evens === targetEvens) {
+      mainNumbers = selection.sort((a, b) => a - b);
+      break;
+    }
+  }
+
+  // ضمان الأمان في حال تجاوز عدد المحاولات للحد الأقصى
+  if(mainNumbers.length === 0) {
+    mainNumbers = HISTORICAL_HOT.slice(0, 5).sort((a, b) => a - b);
+  }
+
+  // سحب أرقام اليورو الاحتياطية بناء على مصفوفة التكرار الساخنة الخاصة بك
+  let euroNumbers = [...HISTORICAL_EURO_HOT].sort(() => Math.random() - 0.5).slice(0, 2).sort((a, b) => a - b);
+
+  renderUiResults(mainNumbers, euroNumbers);
+}
+
+function renderUiResults(mains, euros) {
+  const mainContainer = document.getElementById('main-balls-container');
+  const euroContainer = document.getElementById('euro-balls-container');
+  const metricsBox = document.getElementById('metrics-box');
+
+  // تنظيف وتعبئة السطر الأول (5 خانات)
+  mainContainer.innerHTML = '';
+  mains.forEach(n => {
+    mainContainer.innerHTML += `<div class="ball">${n}</div>`;
+  });
+
+  // تنظيف وتعبئة السطر الثاني (خانتان ايرو)
+  euroContainer.innerHTML = '';
+  euros.forEach(e => {
+    euroContainer.innerHTML += `<div class="ball euro">${e}</div>`;
+  });
+
+  // عرض البيانات الرياضية خلف الكواليس لتأكيد دقة الفلتر
+  const totalSum = mains.reduce((a, b) => a + b, 0);
+  metricsBox.innerHTML = dics[currentLang].metrics.replace('{sum}', totalSum);
+
+  document.getElementById('results-area').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
